@@ -106,8 +106,7 @@
 </p>
 
 <p align="center">
-  <img src="https://github-profile-summary-cards.vercel.app/api/cards/repos-per-language?username=farhan-sadik247&theme=tokyonight" width="49%" alt="Repos per language" />
-  <img src="https://github-profile-summary-cards.vercel.app/api/cards/most-commit-language?username=farhan-sadik247&theme=tokyonight" width="49%" alt="Most commit language" />
+  <img src="./languages.svg" width="49%" alt="All languages" />
 </p>
 
 <p align="center">

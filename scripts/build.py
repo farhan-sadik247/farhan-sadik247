@@ -3,7 +3,7 @@ import base64
 import re
 import sys
 
-from theme import CYAN, LINE, MUTED, PINK, TEXT, VIOLET, W, anim, box, dot, save, svg, text
+from theme import CYAN, LINE, MUTED, PINK, TEXT, VIOLET, W, anim, box, dot, panel, save, svg, text
 
 NM = sys.argv[1]
 
@@ -70,30 +70,40 @@ def button(label, slug=None, devicon=None, color="#fff", width=150, order=0):
     return svg(width, 44, anim("in", body, order * .08, rise=0), gap=0)
 
 
+def pills(labels, x, y, color, width=234):
+    """Rounded tags that wrap onto new lines. Returns (svg, y below the last line)."""
+    out, cx = "", x
+    for label in labels:
+        w = round(len(label) * 6 + 18)
+        if cx + w > x + width:
+            cx, y = x, y + 28
+        out += (f"<rect x='{cx + .5}' y='{y + .5}' width='{w - 1}' height='21' rx='10.5' fill='{color}' fill-opacity='.1' "
+                f"stroke='{color}' stroke-opacity='.35'/>" + text(cx + w / 2, y + 15, label, 11, TEXT, 600, "middle"))
+        cx += w + 6
+    return out, y + 28
+
+
 def about():
     cols = [
-        ("Right now", CYAN, ["Building healthcare apps with", "Angular, Python, Firebase and AWS.", "",
-                             "Hands-on with AWS, Firebase Cloud", "Functions, REST APIs and", "cloud-based apps."]),
-        ("What I do", VIOLET, ["Full-stack development with Angular,", "React.js, Next.js, Node.js and Python.", "",
-                               "Mobile apps with React Native.", "", "Built academic systems, e-commerce",
-                               "apps and a Python learning platform."]),
-        ("Exploring", PINK, ["AWS Cloud, AI automation and", "AI-assisted development workflows.", "",
-                             "Prompt engineering, AI-powered apps", "and how AI can solve real-world", "problems."]),
+        ("Right now", "heart", CYAN, ["Building healthcare web apps.", "Hands-on with Firebase Cloud", "Functions, REST APIs and cloud apps."],
+         ["Angular", "Python", "Firebase", "AWS"]),
+        ("What I do", "layers", VIOLET, ["Full-stack web and mobile apps.", "Built academic systems, e-commerce", "apps and a Python learning platform."],
+         ["Angular", "React.js", "Next.js", "Node.js", "Python", "React Native"]),
+        ("Exploring", "sparkle", PINK, ["AI-assisted development workflows,", "AI-powered apps and how AI can", "solve real-world problems."],
+         ["AWS Cloud", "AI automation", "Prompt engineering"]),
     ]
-    body = ""
-    for i, (title, color, lines) in enumerate(cols):
+    # the sparkle twinkles in frames
+    body = ("<style>@media (prefers-reduced-motion:no-preference){.icon-sparkle{animation:tw 4s step-end infinite}"
+            "@keyframes tw{0%{opacity:1}70%{opacity:.6}76%{opacity:.25}82%{opacity:.6}88%{opacity:1}}}</style>")
+    for i, (title, icon_name, color, lines, tags) in enumerate(cols):
         x = i * 288
-        card = box(x + .5, .5, 273, 209) + dot(x + 26, 34, 6, color, i * 1.2)
-        card += text(x + 42, 40, title, 17, TEXT, 700)
-        y = 72
-        for line in lines:
-            if line:
-                card += text(x + 20, y, line, 13, MUTED)
-                y += 20
-            else:
-                y += 9
-        body += anim("in", card, i * .12)
-    return svg(W, 210, body)
+        card = panel(i, 201, icon_name, title, color)
+        if i == 0:
+            card += dot(x + 248, 35, 4, "#3ddc84")  # live
+        for j, line in enumerate(lines):
+            card += text(x + 20, 78 + j * 19, line, 13, "#b6c2d2")
+        body += anim("in", card + pills(tags, x + 20, 142, color)[0], i * .12)
+    return svg(W, 202, body)
 
 
 def stack():
@@ -141,16 +151,34 @@ def stack():
 
 def highlights():
     body = ""
-    tiles = [("CTF PLAYER", PINK, ["8th · BUET CTF 2024 Final", "5th · EWU CTF 2024 Final"]),
-             ("ASK ME ABOUT", CYAN, ["Angular, Next.js, React Native,", "Python, AWS, AI automation,", "prompt engineering"]),
-             ("FUN FACT", VIOLET, ["I use tabs over spaces"])]
-    for i, (title, color, lines) in enumerate(tiles):
-        x = i * 288
-        card = box(x + .5, .5, 273, 111) + dot(x + 250, 28, 4, color, i * 1.2) + text(x + 22, 33, title, 12, color, 800, extra="letter-spacing='1.5'")
-        for j, line in enumerate(lines):
-            card += text(x + 22, 60 + j * 19, line, 14, TEXT, 500)
-        body += anim("in", card, i * .12)
-    return svg(W, 112, body)
+    # CTF results with rank badges
+    card = panel(0, 153, "trophy", "CTF player", PINK)
+    for j, (rank, event) in enumerate((("8th", "BUET CTF 2024 Final"), ("5th", "EWU CTF 2024 Final"))):
+        y = 68 + j * 38
+        card += f"<rect x='20' y='{y}' width='42' height='28' rx='9' fill='{PINK}' fill-opacity='.18'/>"
+        card += text(41, y + 19, rank, 13, PINK, 800, "middle") + text(74, y + 19, event, 14, TEXT, 600)
+    body += anim("in", card)
+
+    card = panel(1, 153, "chat", "Ask me about", CYAN)
+    tags = ["Angular", "React Native", "Next.js", "Python", "AWS", "AI automation", "Prompt engineering"]
+    body += anim("in", card + pills(tags, 308, 65, CYAN)[0], .12)
+
+    # a Tab key is pressed and the code moves in by one tab, frame by frame
+    card = panel(2, 153, "code", "Fun fact", VIOLET) + text(596, 80, "I use tabs over spaces", 14, TEXT, 600)
+    card += ("<style>.t1{transform:translateX(30px)}@media (prefers-reduced-motion:no-preference){"
+             ".key{animation:key 5s step-end infinite}@keyframes key{0%,38%,88%{transform:none}30%{transform:translateY(3px)}80%{transform:translateY(3px)}}"
+             ".t1{animation:tab 5s step-end infinite}@keyframes tab{0%{transform:none}30%{transform:translateX(15px)}33%{transform:translateX(30px)}"
+             "80%{transform:translateX(15px)}83%{transform:none}}"
+             ".cur{animation:cur 1s step-end infinite}@keyframes cur{0%{opacity:1}50%{opacity:0}}}</style>")
+    card += f"<rect x='596' y='99' width='58' height='36' rx='9' fill='#3a2a66'/><g class='key'>"
+    card += f"<rect x='596.5' y='95.5' width='57' height='34' rx='9' fill='#241c40' stroke='{VIOLET}' stroke-opacity='.7'/>"
+    card += text(625, 117, "Tab ⇥", 12, "#d6c9ff", 700, "middle") + "</g>"
+    card += box(666.5, 95.5, 163, 39, 9, "#0d1019")
+    card += f"<g class='t1'><rect class='cur' x='678' y='106' width='2' height='18' fill='{CYAN}'/>"
+    card += "<text x='686' y='120' font-size='13' font-weight='600' style='font-family:Consolas,Menlo,monospace'>"
+    card += f"<tspan fill='{PINK}'>return</tspan><tspan fill='{CYAN}'> happy</tspan></text></g>"
+    body += anim("in", card, .24)
+    return svg(W, 154, body)
 
 
 def heading(label):

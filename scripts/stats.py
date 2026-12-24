@@ -5,7 +5,7 @@ import os
 import urllib.request
 from collections import deque
 
-from theme import CARD, CYAN, LINE, MUTED, PINK, TEXT, VIOLET, W, anim, box, save, svg, text
+from theme import CARD, CYAN, MUTED, PINK, TEXT, VIOLET, W, anim, box, panel, save, svg, text
 
 
 SKIP_REPOS = {"angular"}  # copies of other people's projects would swamp your own code
@@ -261,26 +261,9 @@ def pacman(cells, walls, y0):
             + f"<g clip-path='url(#card)'>{actors}</g>")
 
 
-ICONS = {
-    "pulse": "M3 12h4l3-8 4 16 3-8h4",
-    "flame": "M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0"
-             "c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z",
-    "trophy": "M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"
-              "M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z",
-}
-
-
 def tile(i, icon, label, value, unit, sub, color, chart):
     x = i * 288
-    card = (f"<linearGradient id='t{i}' x1='0' y1='0' x2='1' y2='1'><stop stop-color='{color}' stop-opacity='.2'/>"
-            f"<stop offset='.55' stop-color='{color}' stop-opacity='.02'/></linearGradient>"
-            f"<linearGradient id='b{i}' x1='0' y1='0' x2='1' y2='1'><stop stop-color='{color}' stop-opacity='.8'/>"
-            f"<stop offset='.5' stop-color='{LINE}'/></linearGradient>")
-    card += box(x + .5, .5, 273, 149, 20) + box(x + .5, .5, 273, 149, 20, f"url(#t{i})", f"url(#b{i})")
-    card += f"<rect x='{x + 20}' y='18' width='34' height='34' rx='10' fill='{color}' fill-opacity='.16'/>"
-    card += (f"<path transform='translate({x + 28} 26) scale(.75)' d='{ICONS[icon]}' fill='none' stroke='{color}' stroke-width='2.2' "
-             "stroke-linecap='round' stroke-linejoin='round'/>")
-    card += text(x + 66, 40, label, 14, TEXT, 600)
+    card = panel(i, 149, icon, label, color)
     card += (f"<text x='{x + 20}' y='102' font-size='40' font-weight='800' fill='#fff'>{value:,}"
              f"<tspan dx='7' font-size='14' font-weight='600' fill='{MUTED}'>{unit}</tspan></text>")
     return anim("in", card + text(x + 20, 129, sub, 12, MUTED) + chart, i * .12)

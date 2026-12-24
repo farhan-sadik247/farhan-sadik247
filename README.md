@@ -19,100 +19,105 @@
 
 ## 👨‍💻 About Me
 
-<img align="right" src="https://media.giphy.com/media/L1R1tvI9svkIWwpVYr/giphy.gif" width="340" alt="Coding" />
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <h3 align="center">🔭 Right now</h3>
+      <ul>
+        <li>Working on <b>healthcare applications</b> using Angular, Python, Firebase, and AWS</li>
+        <li>Gaining hands-on experience with AWS, Firebase Cloud Functions, REST APIs, and cloud-based apps</li>
+      </ul>
+    </td>
+    <td width="34%" valign="top">
+      <h3 align="center">💼 What I do</h3>
+      <ul>
+        <li><b>Full-stack development</b> with Angular, React.js, Next.js, Node.js, and Python</li>
+        <li>Cross-platform mobile apps with <b>React Native</b></li>
+        <li>Built academic systems, e-commerce apps, and a Python learning platform</li>
+      </ul>
+    </td>
+    <td width="33%" valign="top">
+      <h3 align="center">🌱 Exploring</h3>
+      <ul>
+        <li><b>AWS Cloud</b>, <b>AI automation</b>, and modern AI-assisted development workflows</li>
+        <li>Prompt engineering, AI-powered apps, and how AI can solve real-world problems</li>
+      </ul>
+    </td>
+  </tr>
+</table>
 
-**🔭 Right now**
-- Working on **healthcare applications** using Angular, Python, Firebase, and AWS
-- Gaining hands-on experience with AWS, Firebase Cloud Functions, REST APIs, and cloud-based apps
+<p align="center">
+  <img src="https://media.giphy.com/media/L1R1tvI9svkIWwpVYr/giphy.gif" width="320" alt="Coding" />
+</p>
 
-**💼 What I do**
-- **Full-stack development** with Angular, React.js, Next.js, Node.js, and Python
-- Cross-platform mobile apps with **React Native**
-- Built platforms including academic systems, e-commerce apps, and a Python learning platform
-
-**🌱 Learning & exploring**
-- **AWS Cloud**, **AI automation**, and modern AI-assisted development workflows
-- Prompt engineering, AI-powered apps, and how AI can solve real-world problems
-
-<br clear="right" />
-
-> 🏁 **CTF player:** 8th in BUET CTF 2024 Final · 5th in EWU CTF 2024 Final<br>
-> ❓ **Ask me about:** Angular, Next.js, React Native, Python, AWS, AI automation, or prompt engineering<br>
-> ⚡ **Fun fact:** I use tabs over spaces
-
-<br/>
+<table align="center">
+  <tr>
+    <td>🏁 <b>CTF player</b></td>
+    <td>8th in BUET CTF 2024 Final · 5th in EWU CTF 2024 Final</td>
+  </tr>
+  <tr>
+    <td>❓ <b>Ask me about</b></td>
+    <td>Angular, Next.js, React Native, Python, AWS, AI automation, or prompt engineering</td>
+  </tr>
+  <tr>
+    <td>⚡ <b>Fun fact</b></td>
+    <td>I use tabs over spaces</td>
+  </tr>
+</table>
 
 ## 🛠️ Tech Stack
 
 <table align="center">
   <tr>
-    <td align="center" width="50%">
-      <b>💻 Languages</b><br/><br/>
-      <img src="https://skillicons.dev/icons?i=py" height="48" title="Python" alt="Python" />
-      <img src="https://skillicons.dev/icons?i=js" height="48" title="JavaScript" alt="JavaScript" />
-      <img src="https://skillicons.dev/icons?i=ts" height="48" title="TypeScript" alt="TypeScript" />
-      <img src="https://skillicons.dev/icons?i=c" height="48" title="C" alt="C" />
-      <img src="https://skillicons.dev/icons?i=html" height="48" title="HTML" alt="HTML" />
-      <img src="https://skillicons.dev/icons?i=css" height="48" title="CSS" alt="CSS" />
+    <td align="center" width="50%" valign="top">
+      <h4>💻 Languages</h4>
+      <img src="https://skillicons.dev/icons?i=py,js,ts,c,html,css&perline=6" alt="" />
+      <br/><sub>Python · JavaScript · TypeScript · C · HTML · CSS</sub>
     </td>
-    <td align="center" width="50%">
-      <b>🎨 Frontend</b><br/><br/>
-      <img src="https://skillicons.dev/icons?i=angular" height="48" title="Angular" alt="Angular" />
-      <img src="https://skillicons.dev/icons?i=react" height="48" title="React / React Native" alt="React" />
-      <img src="https://skillicons.dev/icons?i=nextjs" height="48" title="Next.js" alt="Next.js" />
-      <img src="https://skillicons.dev/icons?i=tailwind" height="48" title="Tailwind CSS" alt="Tailwind CSS" />
-      <img src="https://skillicons.dev/icons?i=sass" height="48" title="Sass / SCSS" alt="Sass" />
+    <td align="center" width="50%" valign="top">
+      <h4>🎨 Frontend</h4>
+      <img src="https://skillicons.dev/icons?i=angular,react,nextjs,tailwind,sass&perline=6" alt="" />
+      <br/><sub>Angular · React / React Native · Next.js · Tailwind · Sass</sub>
     </td>
   </tr>
   <tr>
-    <td align="center">
-      <b>⚙️ Backend</b><br/><br/>
-      <img src="https://skillicons.dev/icons?i=nodejs" height="48" title="Node.js" alt="Node.js" />
-      <img src="https://skillicons.dev/icons?i=express" height="48" title="Express.js" alt="Express.js" />
-      <img src="https://skillicons.dev/icons?i=django" height="48" title="Django" alt="Django" />
+    <td align="center" width="50%" valign="top">
+      <h4>⚙️ Backend</h4>
+      <img src="https://skillicons.dev/icons?i=nodejs,express,django&perline=6" alt="" />
+      <br/><sub>Node.js · Express · Django</sub>
     </td>
-    <td align="center">
-      <b>☁️ Cloud</b><br/><br/>
-      <img src="https://skillicons.dev/icons?i=aws" height="48" title="AWS" alt="AWS" />
-      <img src="https://skillicons.dev/icons?i=firebase" height="48" title="Firebase" alt="Firebase" />
-      <img src="https://skillicons.dev/icons?i=supabase" height="48" title="Supabase" alt="Supabase" />
-      <img src="https://skillicons.dev/icons?i=vercel" height="48" title="Vercel" alt="Vercel" />
+    <td align="center" width="50%" valign="top">
+      <h4>☁️ Cloud</h4>
+      <img src="https://skillicons.dev/icons?i=aws,firebase,supabase,vercel&perline=6" alt="" />
+      <br/><sub>AWS · Firebase · Supabase · Vercel</sub>
     </td>
   </tr>
   <tr>
-    <td align="center">
-      <b>🗄️ Databases</b><br/><br/>
-      <img src="https://skillicons.dev/icons?i=postgres" height="48" title="PostgreSQL" alt="PostgreSQL" />
-      <img src="https://skillicons.dev/icons?i=mongodb" height="48" title="MongoDB" alt="MongoDB" />
-      <img src="https://skillicons.dev/icons?i=mysql" height="48" title="MySQL" alt="MySQL" />
-      <img src="https://skillicons.dev/icons?i=prisma" height="48" title="Prisma" alt="Prisma" />
+    <td align="center" width="50%" valign="top">
+      <h4>🗄️ Databases</h4>
+      <img src="https://skillicons.dev/icons?i=postgres,mongodb,mysql,prisma&perline=6" alt="" />
+      <br/><sub>PostgreSQL · MongoDB · MySQL · Prisma</sub>
     </td>
-    <td align="center">
-      <b>🧰 Tools</b><br/><br/>
-      <img src="https://skillicons.dev/icons?i=git" height="48" title="Git" alt="Git" />
-      <img src="https://skillicons.dev/icons?i=github" height="48" title="GitHub" alt="GitHub" />
-      <img src="https://skillicons.dev/icons?i=docker" height="48" title="Docker" alt="Docker" />
-      <img src="https://skillicons.dev/icons?i=postman" height="48" title="Postman" alt="Postman" />
-      <img src="https://skillicons.dev/icons?i=vscode" height="48" title="VS Code" alt="VS Code" />
+    <td align="center" width="50%" valign="top">
+      <h4>🧰 Tools</h4>
+      <img src="https://skillicons.dev/icons?i=git,github,docker,postman,vscode&perline=6" alt="" />
+      <br/><sub>Git · GitHub · Docker · Postman · VS Code</sub>
     </td>
   </tr>
 </table>
-<br/>
 
 ## 📊 GitHub Stats
 
 <p align="center">
-  <img src="https://streak-stats.demolab.com/?user=farhan-sadik247&theme=tokyonight&hide_border=true&border_radius=8" width="49%" alt="GitHub streak" />
+  <img src="./assets/streak.svg" width="100%" alt="GitHub streak" />
 </p>
 
 <p align="center">
-  <img src="./languages.svg" width="49%" alt="All languages" />
+  <img src="./assets/languages.svg" width="100%" alt="All languages" />
 </p>
 
 <p align="center">
   <img src="https://github-profile-summary-cards.vercel.app/api/cards/profile-details?username=farhan-sadik247&theme=tokyonight" width="100%" alt="Profile details" />
 </p>
-
-
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:1a1b27,100:7aa2f7&height=120&section=footer&text=Thanks%20for%20visiting!&fontSize=22&fontColor=ffffff&fontAlignY=72" width="100%" alt="Footer" />

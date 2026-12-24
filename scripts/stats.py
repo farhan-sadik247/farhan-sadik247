@@ -93,7 +93,7 @@ def bfs(start, goals, walls):
             break
         for col, row in level:
             for nxt in ((col + 1, row), (col, row + 1), (col, row - 1), (col - 1, row)):
-                if nxt not in came and nxt not in walls and 0 <= nxt[1] < 7 and -4 <= nxt[0] <= EXIT:
+                if nxt not in came and nxt not in walls and 0 <= nxt[1] < 7 and 0 <= nxt[0] < 53:
                     came[nxt] = (col, row)
                     queue.append(nxt)
     if not found:
@@ -106,53 +106,72 @@ def bfs(start, goals, walls):
 
 
 def hunt(cells, walls):
-    """Pac-Man's walk: BFS to the nearest uneaten day, again and again, then out on the right."""
-    walk, legs, left = [(-4, 3), (-3, 3), (-2, 3), (-1, 3)], [], set(cells)
-    while left:
-        leg = bfs(walk[-1], left, walls)
-        if not leg:  # cannot happen on an open grid, but never loop forever
-            break
-        legs.append((len(walk) - 1, [walk[-1]] + leg))
-        walk += leg
-        left.discard(leg[-1])
-    walk += bfs(walk[-1], {(EXIT, row) for row in range(7)}, walls)
-    return walk, legs
+    """Pac-Man's endless walk. BFS to the nearest uneaten day until all are eaten, then BFS from one regrown day
+    to the next on the way back. It ends on the square where it began, so the loop has no seam."""
+    home = min(cells, default=(0, 3))
+    walk, legs = [home], []
+
+    def go(goals):
+        leg = bfs(walk[-1], goals, walls)
+        if leg:
+            legs.append((len(walk) - 1, [walk[-1]] + leg))
+            walk.extend(leg)
+        return bool(leg)
+
+    left = set(cells) - {home}
+    while left and go(left):
+        left.discard(walk[-1])
+    if len(walk) < 40:  # hardly any days yet: patrol the board
+        go({(51, 3)})
+    first_round = len(legs)
+    while walk[-1] != home:
+        fresh = set(cells) - set(walk[-int(REGROW / STEP) - 2:])
+        if not go({c for c in fresh if c[0] < walk[-1][0]}):
+            go({home})
+    return walk, legs, first_round
 
 
-def ghost_walk(pac, start, others, walls):
-    """A ghost keeps three squares from Pac-Man: it follows him, but steps aside when he turns around."""
-    walk, step = [start], (1, 0)
-    for t in range(1, len(pac)):
-        here, ahead = walk[-1], pac[min(t + 1, len(pac) - 1)]
+def ghost_walk(pac, others, walls):
+    """A ghost keeps three squares from Pac-Man: it follows him, but steps aside when he turns around.
+    pac is a closed walk, and so is the result."""
+    n = len(pac) - 1
 
-        def cost(move):
-            c = (here[0] + move[0], here[1] + move[1])
-            if c in walls or not 0 <= c[1] < 7:
-                return 9999
-            near = min(abs(c[0] - p[0]) + abs(c[1] - p[1]) for p in (pac[t], pac[t - 1], ahead))
-            gap = abs(c[0] - ahead[0]) + abs(c[1] - ahead[1])
-            crowd = any(abs(c[0] - o[t][0]) + abs(c[1] - o[t][1]) < 2 for o in others)
-            back = move == (-step[0], -step[1]) and move != (0, 0)
-            return (near < 2) * 500 + (near < 3) * 20 + crowd * 60 + abs(gap - 4) * 4 + back * 3 + (move != step)
+    def lap(start, home=None):
+        walk, step = [start], (1, 0)
+        for t in range(1, n + 1):
+            here, ahead = walk[-1], pac[(t + 1) % n]
 
-        step = min(((1, 0), (0, 1), (0, -1), (-1, 0), (0, 0)), key=cost)
-        walk.append((here[0] + step[0], here[1] + step[1]))
-    return walk
+            def cost(move):
+                c = (here[0] + move[0], here[1] + move[1])
+                if c in walls or not (0 <= c[1] < 7 and 0 <= c[0] < 53):
+                    return 99999
+                near = min(abs(c[0] - q[0]) + abs(c[1] - q[1]) for q in (pac[t], pac[t - 1], ahead))
+                gap = abs(c[0] - ahead[0]) + abs(c[1] - ahead[1])
+                crowd = any(abs(c[0] - o[t][0]) + abs(c[1] - o[t][1]) < 2 for o in others)
+                back = move == (-step[0], -step[1]) and move != (0, 0)
+                late = home and abs(c[0] - home[0]) + abs(c[1] - home[1]) > n - t  # must be home when the loop closes
+                return (9000 if late else 0) + (near < 2) * 500 + (near < 3) * 20 + crowd * 60 + abs(gap - 4) * 4 + back * 3 + (move != step)
+
+            step = min(((1, 0), (0, 1), (0, -1), (-1, 0), (0, 0)), key=cost)
+            walk.append((here[0] + step[0], here[1] + step[1]))
+        return walk
+
+    home = lap((26, 3))[-1]  # a warm-up lap finds where the ghost naturally is when the loop restarts
+    return lap(home, home)
 
 
-EXIT = 64  # Pac-Man walks on well past the card so that the ghosts leave too
 STEP = .24  # seconds per square
 REGROW = 2  # seconds until an eaten day is back
 
 
 def pacman(cells, walls, y0):
     """The animated round. cells: {(column, row): contributions}; walls: days that have not happened yet."""
-    walk, legs = hunt(cells, walls)
+    walk, legs, first_round = hunt(cells, walls)
     ghosts = []
-    for start in ((-9, 3), (-12, 3)):
-        ghosts.append(ghost_walk(walk, start, ghosts, walls))
-    begin = 3.5  # seconds to look at the full graph first
-    lap = begin + len(walk) * STEP + 1
+    for _ in range(2):
+        ghosts.append(ghost_walk(walk, ghosts, walls))
+    lap = (len(walk) - 1) * STEP
+    wait = 3.5  # seconds to look at the graph before the first move
 
     def pct(seconds):
         return f"{100 * seconds / lap:.3f}%"
@@ -169,48 +188,53 @@ def pacman(cells, walls, y0):
         for i, cell in enumerate(steps):
             if 0 < i < len(steps) - 1 and all(2 * cell[k] == steps[i - 1][k] + steps[i + 1][k] for k in (0, 1)):
                 continue
-            frames += pct(begin + i * STEP) + move(cell)
+            frames += pct(i * STEP) + move(cell)
         frames += "100%" + move(steps[-1])
         return f"@keyframes {name}{{{frames}}}"
 
     css = route("walk", walk) + "".join(route(f"g{i}", g) for i, g in enumerate(ghosts))
     turns = {(1, 0): "none", (-1, 0): "scaleX(-1)", (0, 1): "rotate(90deg)", (0, -1): "rotate(-90deg)"}
-    face, last = "0%{transform:none}", (1, 0)
+    face, last = "", None
     for i, (a, b) in enumerate(zip(walk, walk[1:])):
         way = (b[0] - a[0], b[1] - a[1])
         if way != last:
-            face += f"{pct(begin + i * STEP)}{{transform:{turns[way]}}}"
+            face += f"{pct(i * STEP)}{{transform:{turns[way]}}}"
             last = way
 
-    # every pass over a day hides it; it is back REGROW seconds after the last pass
+    # every pass over a day hides it; it is back REGROW seconds after the last pass, even across the loop's seam
     passes = {}
-    for i, cell in enumerate(walk):
+    for i, cell in enumerate(walk[1:], 1):
         if cell in cells:
-            passes.setdefault(cell, []).append(begin + (i - .35) * STEP)
+            passes.setdefault(cell, []).append((i - .35) * STEP)
     for (col, row), times in passes.items():
-        frames = "0%{opacity:1}"
-        for i, t in enumerate(times):
-            frames += f"{pct(t)}{{opacity:0}}"
-            if i == len(times) - 1 or times[i + 1] > t + REGROW + .3:
-                frames += f"{pct(t + REGROW)}{{opacity:.5}}{pct(t + REGROW + .2)}{{opacity:1}}"
-        css += f"@keyframes e{col}-{row}{{{frames}}}"
+        spans = []
+        for t in times + [t + lap for t in times]:  # two laps, of which the second is the steady state
+            if spans and t <= spans[-1][1] + .3:
+                spans[-1][1] = t + REGROW
+            else:
+                spans.append([t, t + REGROW])
+        marks = {0: 1}
+        for t, back in spans:
+            for moment, opacity in ((t, 0), (back, .5), (back + .2, 1)):
+                if moment < 2 * lap:
+                    marks[max(moment - lap, 0)] = opacity
+        css += f"@keyframes e{col}-{row}{{" + "".join(f"{pct(t)}{{opacity:{o}}}" for t, o in sorted(marks.items())) + "}"
 
     score, total, digits = "0%{transform:none}", 0, text(826, y0 - 30, "0", 15, "#facc15", 800, "end")
     aim, routes = "0%{opacity:0}", ""
     for n, (i, leg) in enumerate(legs, 1):
-        total += cells[leg[-1]]
-        ate = begin + (i + len(leg) - 1 - .35) * STEP
+        total += cells.get(leg[-1], 0)
+        ate = (i + len(leg) - 1 - .35) * STEP
         score += f"{pct(ate)}{{transform:translateY({-n * 24}px)}}"
         digits += text(826, y0 - 30 + n * 24, f"{total:,}", 15, "#facc15", 800, "end")
         x, y = spot(leg[-1])
-        aim += f"{pct(begin + i * STEP)}{{opacity:1;transform:translate({x}px,{y}px)}}"
+        aim += f"{pct(i * STEP)}{{opacity:1;transform:translate({x}px,{y}px)}}"
         if len(leg) > 2:  # show the route BFS found
-            css += f"@keyframes r{n}{{0%{{opacity:0}}{pct(begin + i * STEP)}{{opacity:.75}}{pct(ate)}{{opacity:0}}}}"
+            css += f"@keyframes r{n}{{0%{{opacity:0}}{pct(i * STEP)}{{opacity:.75}}{pct(ate)}{{opacity:0}}}}"
             points = " ".join("%g,%g" % spot(c) for c in leg)
             routes += f"<polyline class='r' style='animation-name:r{n}' points='{points}' opacity='0'/>"
-    aim += f"{pct(begin + (legs[-1][0] + len(legs[-1][1]) - 1) * STEP)}{{opacity:0}}" if legs else ""
-    css += (f".e,.r,.aim,.face,.score{{animation:{lap:.2f}s step-end infinite}}.aim{{animation-name:aim}}.face{{animation-name:face}}"
-            f".score{{animation-name:score}}.walk{{opacity:1;animation:walk {lap:.2f}s linear infinite}}"
+    css += (f".e,.r,.aim,.face,.score{{animation:{lap:.2f}s step-end {wait}s infinite backwards}}.aim{{animation-name:aim}}.face{{animation-name:face}}"
+            f".score{{animation-name:score}}.walk{{opacity:1;animation:walk {lap:.2f}s linear {wait}s infinite backwards}}"
             f"@keyframes aim{{{aim}}}@keyframes face{{{face}}}@keyframes score{{{score}}}"
             ".m{animation:m .56s step-end infinite}@keyframes m{0%{opacity:1}25%,100%{opacity:0}}"
             ".m2{animation:m2 .6s step-end infinite}@keyframes m2{0%{opacity:1}50%,100%{opacity:0}}")
@@ -233,7 +257,7 @@ def pacman(cells, walls, y0):
             f"<clipPath id='digits'><rect x='600' y='{y0 - 46}' width='230' height='22'/></clipPath>"
             + text(770, y0 - 30, "SCORE", 11, MUTED, 700, "end", "letter-spacing='1.5'")
             # without motion the counter rests on the full total
-            + f"<g clip-path='url(#digits)'><g class='score' transform='translate(0 {-len(legs) * 24})'>{digits}</g></g>"
+            + f"<g clip-path='url(#digits)'><g class='score' transform='translate(0 {-first_round * 24})'>{digits}</g></g>"
             + f"<g clip-path='url(#card)'>{actors}</g>")
 
 
